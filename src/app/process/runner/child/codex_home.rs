@@ -30,6 +30,16 @@ impl EvaluatorCodexHome {
     }
 
     pub(crate) fn materialize_runtime_executable(&self, source: &Path) -> Result<PathBuf, String> {
+        // keep the optional code-mode host beside the isolated Codex executable
+        let host =
+            source.with_file_name(format!("codex-code-mode-host{}", env::consts::EXE_SUFFIX));
+        if host.is_file() {
+            self.link_or_copy_executable(&host)?;
+        }
+        self.link_or_copy_executable(source)
+    }
+
+    fn link_or_copy_executable(&self, source: &Path) -> Result<PathBuf, String> {
         let file_name = source.file_name().ok_or_else(|| {
             format!(
                 "failed to identify evaluator executable file name for {}",
